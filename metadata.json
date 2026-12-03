@@ -1,0 +1,6 @@
+{
+  "name": "Street Racing 3D",
+  "description": "Ultimate Street Racing 3D: playable 3D car racing game with custom physics, 6 tracks, 5 car classes, 3D garage, and mobile controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

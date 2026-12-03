@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ultimate Street Racing 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Speed Vignette & Nitro Overlay -->
+  <div id="nitro-overlay"></div>
+  <div id="damage-overlay"></div>
+
+  <!-- Top Persistent Header (Visible on Menu Screens) -->
+  <header id="menu-topbar" class="topbar">
+    <div class="brand-cluster">
+      <div class="brand-badge">USR3D</div>
+      <div>
+        <div class="brand-title">ULTIMATE STREET RACING 3D</div>
+        <div class="brand-sub" id="player-level-badge">LVL 1 • ROOKIE</div>
+      </div>
+    </div>
+    <div class="currency-cluster">
+      <div class="stat-pill" title="Player XP">
+        <span class="pill-icon">★</span>
+        <span id="hud-xp">0 XP</span>
+      </div>
+      <div class="stat-pill coin-pill" title="Racing Coins">
+        <span class="pill-icon">◈</span>
+        <span id="hud-coins">2,500</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HOME SCREEN ==================== -->
+  <section id="screen-home" class="screen active">
+    <div class="home-layout">
+      <div class="home-left">
+        <div class="hero-tag">NEXT-GEN 3D ASPHALT PHYSICS</div>
+        <h1 class="hero-title">ULTIMATE<br /><span>STREET RACING</span> 3D</h1>
+        <div class="selected-summary-card">
+          <div class="summary-row">
+            <span class="summary-label">ACTIVE RIDE</span>
+            <span class="summary-val" id="home-car-name">Apex GT-R</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">TRACK</span>
+            <span class="summary-val" id="home-track-name">Modern City Highway</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">MODE</span>
+            <span class="summary-val" id="home-mode-name">Career Mode</span>
+          </div>
+        </div>
+        <div class="home-actions">
+          <button id="btn-play-game" class="btn-primary btn-hero">
+            <span class="btn-icon">▶</span>
+            <span>PLAY GAME</span>
+          </button>
+          <div class="home-grid-btns">
+            <button id="btn-select-car" class="btn-glass"><span class="btn-icon">🏎</span> SELECT CAR</button>
+            <button id="btn-garage" class="btn-glass"><span class="btn-icon">🔧</span> GARAGE</button>
+            <button id="btn-select-track" class="btn-glass"><span class="btn-icon">🏁</span> SELECT TRACK</button>
+            <button id="btn-game-modes" class="btn-glass"><span class="btn-icon">🏆</span> GAME MODES</button>
+            <button id="btn-settings" class="btn-glass"><span class="btn-icon">⚙</span> SETTINGS</button>
+            <button id="btn-exit" class="btn-glass btn-danger-outline"><span class="btn-icon">✕</span> EXIT</button>
+          </div>
+        </div>
+      </div>
+      <div class="home-right-hint">
+        <div class="touch-drag-hint">↻ Drag to orbit 3D car</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SELECT CAR SCREEN ==================== -->
+  <section id="screen-cars" class="screen">
+    <div class="panel-shell">
+      <div class="panel-header">
+        <button class="btn-back" data-back="home">← BACK</button>
+        <h2>SELECT CAR</h2>
+        <div class="category-tabs" id="car-category-tabs"></div>
+      </div>
+      <div class="cars-bottom-dock">
+        <div class="car-info-strip">
+          <div>
+            <div class="car-cat-badge" id="car-detail-cat">SPORTS CAR</div>
+            <h3 id="car-detail-name">Apex GT-R</h3>
+          </div>
+          <div class="car-specs-mini" id="car-detail-stats"></div>
+          <div class="car-select-actions">
+            <button id="btn-car-action" class="btn-primary">SELECT RIDE</button>
+            <button id="btn-car-to-garage" class="btn-glass">CUSTOMIZE</button>
+          </div>
+        </div>
+        <div class="car-cards-scroller" id="car-cards-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3D GARAGE SCREEN ==================== -->
+  <section id="screen-garage" class="screen">
+    <div class="panel-shell">
+      <div class="panel-header">
+        <button class="btn-back" data-back="home">← BACK</button>
+        <h2>3D TUNING GARAGE — <span id="garage-car-title">Apex GT-R</span></h2>
+        <div class="touch-drag-hint">↻ Drag to inspect car</div>
+      </div>
+      <div class="garage-layout">
+        <div class="garage-sidebar">
+          <div class="garage-tabs">
+            <button class="g-tab active" data-gtab="paint">PAINT</button>
+            <button class="g-tab" data-gtab="wheels">WHEELS</button>
+            <button class="g-tab" data-gtab="upgrades">UPGRADES</button>
+          </div>
+          <div id="garage-tab-paint" class="g-tab-content active">
+            <div class="section-caption">BODY METALLIC PAINT</div>
+            <div class="color-swatches" id="garage-colors"></div>
+          </div>
+          <div id="garage-tab-wheels" class="g-tab-content">
+            <div class="section-caption">FORGED ALLOY WHEELS</div>
+            <div class="wheel-options" id="garage-wheels"></div>
+          </div>
+          <div id="garage-tab-upgrades" class="g-tab-content">
+            <div class="section-caption">PERFORMANCE TUNING</div>
+            <div class="upgrades-list" id="garage-upgrades"></div>
+          </div>
+          <div class="garage-perf-box">
+            <div class="section-caption">LIVE VEHICLE SPECS</div>
+            <div id="garage-stat-bars"></div>
+            <button id="btn-garage-race" class="btn-primary full-width">RACE THIS CAR ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SELECT TRACK SCREEN ==================== -->
+  <section id="screen-tracks" class="screen">
+    <div class="panel-shell modal-panel">
+      <div class="panel-header">
+        <button class="btn-back" data-back="home">← BACK</button>
+        <h2>SELECT CIRCUIT &amp; TIME</h2>
+        <div class="time-toggle-wrap">
+          <span>LIGHTING:</span>
+          <button id="btn-time-day" class="time-btn active">☀ DAY</button>
+          <button id="btn-time-night" class="time-btn">🌙 NIGHT</button>
+        </div>
+      </div>
+      <div class="tracks-grid" id="tracks-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== GAME MODES SCREEN ==================== -->
+  <section id="screen-modes" class="screen">
+    <div class="panel-shell modal-panel">
+      <div class="panel-header">
+        <button class="btn-back" data-back="home">← BACK</button>
+        <h2>SELECT GAME MODE</h2>
+        <div class="career-badge" id="career-progress-label">CAREER STAGE 1/6</div>
+      </div>
+      <div class="modes-grid" id="modes-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SETTINGS & ACHIEVEMENTS SCREEN ==================== -->
+  <section id="screen-settings" class="screen">
+    <div class="panel-shell modal-panel">
+      <div class="panel-header">
+        <button class="btn-back" data-back="home">← BACK</button>
+        <h2>SETTINGS &amp; PROFILE</h2>
+        <div class="settings-tabs">
+          <button class="s-tab active" data-stab="general">SETTINGS</button>
+          <button class="s-tab" data-stab="achievements">ACHIEVEMENTS</button>
+          <button class="s-tab" data-stab="records">LAP RECORDS</button>
+        </div>
+      </div>
+      <div id="stab-general" class="s-tab-content active settings-grid">
+        <div class="setting-card">
+          <h4>GRAPHICS QUALITY</h4>
+          <p>Optimize 3D shadows, reflections &amp; draw distance for your device.</p>
+          <div class="segmented-control" id="gfx-quality-group">
+            <button data-gfx="low">LOW</button>
+            <button data-gfx="medium">MEDIUM</button>
+            <button data-gfx="high">HIGH</button>
+            <button data-gfx="ultra">ULTRA</button>
+          </div>
+        </div>
+        <div class="setting-card">
+          <h4>AUDIO &amp; MUSIC</h4>
+          <div class="toggle-row">
+            <span>Engine &amp; SFX Sound</span>
+            <button id="toggle-sound" class="toggle-btn on">ON</button>
+          </div>
+          <div class="toggle-row">
+            <span>Racing Synth Soundtrack</span>
+            <button id="toggle-music" class="toggle-btn on">ON</button>
+          </div>
+        </div>
+        <div class="setting-card">
+          <h4>STEERING CONTROLS</h4>
+          <div class="toggle-row">
+            <span>Touch Buttons (Left / Right)</span>
+            <span class="tag-always">ENABLED</span>
+          </div>
+          <div class="toggle-row">
+            <span>Mobile Gyroscope Tilt Steering</span>
+            <button id="toggle-gyro" class="toggle-btn">OFF</button>
+          </div>
+          <div class="controls-legend">
+            Desktop: <b>WASD / Arrows</b> Drive • <b>Space</b> Handbrake • <b>Shift</b> Nitro • <b>C</b> Camera
+          </div>
+        </div>
+        <div class="setting-card">
+          <h4>SAVE DATA</h4>
+          <p>All coins, unlocks, lap records, and garage upgrades are saved automatically.</p>
+          <button id="btn-reset-save" class="btn-glass btn-danger-outline">RESET PROGRESS</button>
+        </div>
+      </div>
+      <div id="stab-achievements" class="s-tab-content achievements-grid"></div>
+      <div id="stab-records" class="s-tab-content records-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== IN-GAME RACING HUD ==================== -->
+  <section id="screen-hud" class="screen">
+    <!-- Top HUD Bar -->
+    <div class="hud-top">
+      <div class="hud-left-cluster">
+        <div class="hud-box pos-box" id="hud-pos-box">
+          <div class="hud-label">POS</div>
+          <div class="hud-big" id="hud-position">1<small>/6</small></div>
+        </div>
+        <div class="hud-box" id="hud-lap-box">
+          <div class="hud-label" id="hud-lap-label">LAP</div>
+          <div class="hud-val" id="hud-lap">1 / 3</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">TIME</div>
+          <div class="hud-val mono" id="hud-timer">00:00.00</div>
+        </div>
+      </div>
+
+      <div class="hud-center-alerts">
+        <div id="hud-event-banner" class="event-banner"></div>
+      </div>
+
+      <div class="hud-right-cluster">
+        <canvas id="minimap-canvas" width="130" height="130"></canvas>
+        <div class="hud-quick-btns">
+          <button id="btn-hud-cam" class="hud-icon-btn" title="Switch Camera">📷</button>
+          <button id="btn-hud-pause" class="hud-icon-btn" title="Pause">❚❚</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Countdown Overlay -->
+    <div id="countdown-overlay" class="countdown-overlay hidden">
+      <div id="countdown-text" class="countdown-text">3</div>
+    </div>
+
+    <!-- Bottom HUD: Touch Controls + Dashboard -->
+    <div class="hud-bottom">
+      <!-- Left Touch Cluster: Steering -->
+      <div class="touch-cluster touch-left" id="touch-steer-pad">
+        <button id="btn-ctrl-left" class="ctrl-btn steer-btn" aria-label="Steer Left">◀</button>
+        <button id="btn-ctrl-right" class="ctrl-btn steer-btn" aria-label="Steer Right">▶</button>
+      </div>
+
+      <!-- Center Racing Dashboard -->
+      <div class="dashboard-cluster">
+        <div class="rpm-bar-wrap">
+          <div class="rpm-bar-fill" id="hud-rpm-fill"></div>
+        </div>
+        <div class="dash-main-row">
+          <div class="gear-circle" id="hud-gear">1</div>
+          <div class="speed-readout">
+            <span id="hud-speed">0</span>
+            <small>KM/H</small>
+          </div>
+          <div class="nitro-gauge">
+            <div class="nitro-label">N₂O</div>
+            <div class="nitro-bar-bg">
+              <div class="nitro-bar-fill" id="hud-nitro-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Touch Cluster: Pedals & Boost -->
+      <div class="touch-cluster touch-right">
+        <div class="pedal-subrow">
+          <button id="btn-ctrl-nitro" class="ctrl-btn nitro-btn" aria-label="Nitro">N₂O</button>
+          <button id="btn-ctrl-handbrake" class="ctrl-btn drift-btn" aria-label="Handbrake">DRIFT</button>
+        </div>
+        <div class="pedal-mainrow">
+          <button id="btn-ctrl-brake" class="ctrl-btn brake-btn" aria-label="Brake">BRAKE</button>
+          <button id="btn-ctrl-gas" class="ctrl-btn gas-btn" aria-label="Accelerate">GAS</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAUSE MODAL ==================== -->
+  <div id="modal-pause" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>RACE PAUSED</h2>
+      <div class="pause-toggles">
+        <button id="btn-pause-sound" class="btn-glass">SOUND: ON</button>
+        <button id="btn-pause-gyro" class="btn-glass">GYRO: OFF</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn-primary">▶ RESUME RACE</button>
+        <button id="btn-finish-run" class="btn-glass hidden">🏁 FINISH RUN &amp; CLAIM</button>
+        <button id="btn-restart" class="btn-glass">↻ RESTART</button>
+        <button id="btn-quit-race" class="btn-glass btn-danger-outline">✕ MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RACE RESULTS MODAL ==================== -->
+  <div id="modal-results" class="modal-overlay hidden">
+    <div class="modal-card results-card">
+      <div class="results-badge" id="res-badge">FINISH!</div>
+      <h2 id="res-title">1ST PLACE VICTORY</h2>
+      <div class="results-stats" id="res-stats"></div>
+      <div class="results-rewards">
+        <div class="reward-pill">◈ +<span id="res-coins">0</span> COINS</div>
+        <div class="reward-pill xp">★ +<span id="res-xp">0</span> XP</div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-res-next" class="btn-primary">RACE AGAIN / NEXT ▶</button>
+        <button id="btn-res-menu" class="btn-glass">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-msg" class="toast hidden"></div>
+
+  <!-- Local Offline Three.js & Modular Game Scripts -->
+  <script src="lib/three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="controls.js"></script>
+  <script src="physics.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
